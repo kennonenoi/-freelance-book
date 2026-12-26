@@ -21,7 +21,15 @@ if(!window.claude){
     setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   }};
   addEventListener("storage",e=>{if(e.key===KEY)subs.forEach(f=>f())});
+  const files=()=>new Promise((ok,no)=>{const r=indexedDB.open("freelance-book-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  const run=async(mode,fn)=>{const db=await files();return new Promise((ok,no)=>{const t=db.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>{db.close();ok(r.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}})};
+  const assets={
+    upload:async blob=>{const id="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await run("readwrite",s=>s.put(blob,id));return{id}},
+    delete:async id=>{await run("readwrite",s=>s.delete(id))},
+    url:async id=>{const b=await run("readonly",s=>s.get(id));return b?URL.createObjectURL(b):"data:,"}
+  };
   window.claude={use:async name=>{
+    if(name==="assets")return window.indexedDB?assets:null;
     if(name==="downloads")return downloads;
     try{load();localStorage.setItem(KEY+":test","1")}catch{return null}
     if(name==="db")return{doc,collection};
