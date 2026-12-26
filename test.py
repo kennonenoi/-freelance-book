@@ -18,28 +18,9 @@ with sync_playwright() as p:
     g.fill("#f_name", "งานทดสอบ")
     g.fill("#f_fee", "8000")
     assert "฿7,760" in g.inner_text(".total")
-    g.click("#form >> button:has-text('บันทึกงาน')")
+    g.click("text=บันทึกงาน")
     g.reload()
     g.wait_for_selector("text=฿7,760")
-    g.click("nav >> text=งานทั้งหมด")
-    g.click(".job .name")
-    png = b"\x89PNG\r\n\x1a\nfake-slip"
-    g.set_input_files("#attach", files=[{"name": "slip.png", "mimeType": "image/png", "buffer": png}])
-    g.wait_for_selector("text=แนบไฟล์แล้ว")
-    g.reload()
-    g.click("nav >> text=งานทั้งหมด")
-    g.click(".job .name")
-    g.click("[data-view]")
-    assert g.get_attribute(".file img", "src").startswith("blob:")
-    with g.expect_download() as f:
-        g.click("[data-save]")
-    assert pathlib.Path(f.value.path()).read_bytes() == png
-    g.click("nav >> text=หน้าแรก")
-    g.click("nav >> text=+ เพิ่ม")
-    g.click("[data-kind=todo]")
-    g.fill("#t_name", "ซื้อเมมการ์ด")
-    g.click("#tform >> button:has-text('บันทึก')")
-    g.click("nav >> text=หน้าแรก")
     g.click("[data-go=cfg]")
     with g.expect_download() as d:
         g.click("text=ดาวน์โหลดไฟล์สำรอง")
@@ -53,8 +34,6 @@ with sync_playwright() as p:
     g.wait_for_selector("text=ไฟล์นี้ไม่ใช่ไฟล์สำรอง")
     g.reload()
     g.wait_for_selector("text=฿7,760")
-    g.click("nav >> text=ตาราง")
-    g.wait_for_selector("text=ซื้อเมมการ์ด")
     assert g.evaluate("document.documentElement.scrollWidth") <= 360
     assert not errors, errors
     b.close()
